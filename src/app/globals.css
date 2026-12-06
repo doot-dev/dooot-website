@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
+/* Theme switch: .dark on <html>, set before paint by the script in layout.tsx */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light "Cream" theme */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fbf6f2;
+  --surface: #ffffff;
+  --surface-2: #f3e9e2;
+  --fg: #2d1d29;
+  --muted: #6b5565;
+  --border: #e6d8cf;
+  --accent: #ba7a5f;
+  --accent-strong: #8f553f; /* accent as text on light bg, AA contrast */
+  --accent-fg: #2d1d29;
+  color-scheme: light;
+}
+
+/* Dark "Plum" theme */
+.dark {
+  --bg: #170e14;
+  --surface: #22161f;
+  --surface-2: #2d1d29;
+  --fg: #f6ece6;
+  --muted: #bca8b4;
+  --border: #3d2a37;
+  --accent: #ba7a5f;
+  --accent-strong: #e0b29b;
+  --accent-fg: #1c1119;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-fg: var(--accent-fg);
+  --color-plum: #2d1d29;
+  --color-copper: #ba7a5f;
+  --font-sans: var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* Hero ∞: draw once, then a copper pulse travels the loop */
+.animate-draw {
+  stroke-dasharray: 1;
+  animation: draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.animate-flow {
+  stroke-dasharray: 0.08 0.92;
+  animation: flow 6s linear infinite;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-draw,
+  .animate-flow {
+    animation: none;
+  }
 }
