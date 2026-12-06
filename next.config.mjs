@@ -34,10 +34,6 @@ const securityHeaders = [
 const nextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
-  experimental: {
-    // Contact form is a few KB at most; default is 1 MB.
-    serverActions: { bodySizeLimit: "64kb" },
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

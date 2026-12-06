@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { type InputHTMLAttributes, useActionState } from "react";
-import { type ContactState, submitContact } from "@/app/contact/actions";
+import { type FormEvent, type InputHTMLAttributes, useState } from "react";
+import type { ContactErrors } from "@/lib/contact";
 import { buttonClass } from "./ui";
 
 const input =
@@ -37,9 +37,25 @@ function Field({
 }
 
 export function ContactForm() {
-  const [state, action, pending] = useActionState<ContactState, FormData>(submitContact, { status: "idle" });
-  const v = state.values;
+  const [state, setState] = useState<{ status: "idle" | "success" | "error"; message?: string; errors?: ContactErrors }>({
+    status: "idle",
+  });
+  const [pending, setPending] = useState(false);
   const e = state.errors ?? {};
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const res = await fetch("/api/contact", { method: "POST", body: new FormData(event.currentTarget) });
+      const data = await res.json().catch(() => ({}));
+      setState(res.ok ? { status: "success" } : { status: "error", message: data.message, errors: data.errors });
+    } catch {
+      setState({ status: "error", message: "Network error. Please try again or call us." });
+    } finally {
+      setPending(false);
+    }
+  }
 
   if (state.status === "success") {
     return (
@@ -51,16 +67,15 @@ export function ContactForm() {
   }
 
   return (
-    <form action={action} noValidate className="relative space-y-6 rounded-3xl border border-border bg-surface p-6 sm:p-10">
+    <form onSubmit={submit} noValidate className="relative space-y-6 rounded-3xl border border-border bg-surface p-6 sm:p-10">
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field name="name" label="Name" autoComplete="name" maxLength={100} defaultValue={v?.name} error={e.name} />
+        <Field name="name" label="Name" autoComplete="name" maxLength={100} error={e.name} />
         <Field
           name="phone"
           label="Mobile number *"
           type="tel"
           autoComplete="tel"
           required
-          defaultValue={v?.phone}
           error={e.phone}
         />
       </div>
@@ -70,7 +85,6 @@ export function ContactForm() {
         type="email"
         autoComplete="email"
         required
-        defaultValue={v?.email}
         error={e.email}
       />
       <div>
@@ -82,7 +96,6 @@ export function ContactForm() {
           name="message"
           rows={5}
           maxLength={3000}
-          defaultValue={v?.message}
           aria-invalid={!!e.message}
           className={input}
           placeholder="What are you building, and by when?"

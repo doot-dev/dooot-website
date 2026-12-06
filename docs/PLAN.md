@@ -52,7 +52,7 @@ Taken from the logo (`img_5850...png`, 2160px "D∞t" wordmark: copper letters o
 | `/services` | All services overview | Cards linking to detail pages |
 | `/services/[slug]` | One page per service (5) | Statically generated via `generateStaticParams` |
 | `/about` | Who we are, values, how we work | Team section waits for real people/photos |
-| `/contact` | Contact form + phone | Server Action, validation, honeypot |
+| `/contact` | Contact form + phone | `/api/contact` route sends an email over SMTP; validation, honeypot, rate limit |
 | `/privacy-policy` | Privacy policy | Written for India DPDP Act 2023. **Needs legal review** |
 | `/terms-and-conditions` | Terms | Same URL as current site (old links keep working). **Needs legal review** |
 | 404 | Branded not-found | `not-found.tsx` |
@@ -91,8 +91,8 @@ Deliberately **not** built yet (add when content exists):
 | Styling | Tailwind CSS v4, CSS-variable theme tokens | Two themes without `dark:` on every element |
 | Components | Hand-written Tailwind components in `src/components` | No UI kit needed yet. Watermelon UI / shadcn registry blocks can be added later with `npx shadcn@latest add <registry-url>`; they will pick up the same CSS tokens |
 | Rendering | Static prerender (`cacheComponents` on) | Fast, cheap to host |
-| Contact form | Server Action + `useActionState` | No API route or client fetch code |
-| Lead delivery | POST JSON to `CONTACT_WEBHOOK_URL` (Slack / Zapier / Make / n8n / Google Apps Script) | No email provider dependency. Without the env var, leads are only logged to the server console |
+| Contact form | `fetch('/api/contact')` → Route Handler → nodemailer (SMTP) | One small API, no database needed for a contact form |
+| Lead delivery | Email to `MAIL_TO` via Hostinger SMTP (`info@dooot.in`), Reply-To set to the visitor | Without SMTP settings, leads are only logged to the server console |
 | Icons | Inline SVG | No icon library dependency |
 | Images | No remote images; CSS/SVG visuals | Current site hotlinks Unsplash stock |
 
@@ -113,7 +113,7 @@ src/
     services/page.tsx
     services/[slug]/page.tsx
     contact/page.tsx
-    contact/actions.ts       Server Action
+    api/contact/route.ts     contact form → SMTP email
     privacy-policy/page.tsx
     terms-and-conditions/page.tsx
   components/
@@ -136,9 +136,9 @@ npm run build
 PORT=3000 npm start      # next start
 ```
 
-Env vars (`.env.local` or host panel), see `.env.example`:
-- `NEXT_PUBLIC_SITE_URL` e.g. `https://dooot.in` (sitemap, canonical, OG URLs)
-- `CONTACT_WEBHOOK_URL` optional, receives `{ name, phone, email, message, submittedAt }`
+Env vars: one git-ignored `.env` file (upload it to the host, or copy into hPanel):
+- `NEXT_PUBLIC_SITE_URL` e.g. `https://dooot.in`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_TO` for contact-form email
 
 Node 20.9+ required. Renew / reissue the SSL certificate for `dooot.in` and `www.dooot.in` (www currently fails TLS handshake).
 

@@ -23,8 +23,8 @@ Lighthouse after the changes: 100 / 100 / 100 / 100 (Performance, Accessibility,
 | --- | --- | --- | --- | --- |
 | 1 | No security headers | Clickjacking, MIME sniffing, weaker XSS defence, referrer leaks | `next.config.ts` sends CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP and CORP on every response | `curl -I` on pages and `/_next/static` assets |
 | 2 | `X-Powered-By: Next.js` header | Reveals the stack | `poweredByHeader: false` | Header absent |
-| 3 | Contact form had no rate limit | Spam, lead flooding, webhook abuse | Max 5 submissions per IP per 10 minutes (`allowSubmission` in `src/lib/contact.ts`) | Unit test, plus live: submissions 1–5 accepted, 6th "Too many messages" |
-| 4 | Server Action body limit was the 1 MB default | Memory and bandwidth abuse | `experimental.serverActions.bodySizeLimit: "64kb"` | 200 KB POST rejected |
+| 3 | Contact form had no rate limit | Spam, lead flooding, mailbox abuse | Max 5 submissions per IP per 10 minutes (`allowSubmission` in `src/lib/contact.ts`) | Unit test, plus live: submissions 1–5 accepted, 6th "Too many messages" |
+| 4 | No request size limit on the contact endpoint | Memory and bandwidth abuse | `/api/contact` rejects bodies over 64 KB (HTTP 413) | 200 KB POST rejected |
 | 5 | JSON-LD written with plain `JSON.stringify` | If text ever comes from a CMS, a `</script>` in it could inject HTML | `toJsonLd()` escapes `<` as `<` | Build passes, structured data unchanged |
 | 6 | No security contact | Researchers cannot report issues | `/.well-known/security.txt` (contact `info@dooot.in`, expires 2027-12-06) | Served with 200 |
 | 7 | `www` and root both served the site | Duplicate host, HSTS split across hosts | 308 redirect `www.dooot.in/*` → `https://dooot.in/*` | `curl -H "Host: www.dooot.in"` |
@@ -54,13 +54,13 @@ HSTS deliberately has no `includeSubDomains`: other projects run on `khellowzi.d
 | --- | --- | --- |
 | 1 | Dependency vulnerabilities | `npm audit`: 0 vulnerabilities (production and dev) |
 | 2 | Secrets in code or git history | All commits scanned for keys, tokens, passwords and private keys: none found |
-| 3 | Env files not committed | Only `.env.example` (empty values) is tracked; `.env*` is git-ignored |
-| 4 | Secrets stay on the server | `CONTACT_WEBHOOK_URL` has no `NEXT_PUBLIC_` prefix and is read only in a `"use server"` file |
+| 3 | Env files not committed | The single `.env` file is git-ignored (`.env*`) |
+| 4 | Secrets stay on the server | SMTP credentials have no `NEXT_PUBLIC_` prefix and are read only in the `/api/contact` route handler |
 | 5 | Source and config files not served | `/.env`, `/.env.local`, `/package.json`, `/next.config.ts`, `/src/...`, `/.git/config`: all 404 |
 | 6 | Production source maps not served | `*.js.map` → 404 |
 | 7 | Path traversal | `/_next/../package.json` → 404 |
-| 8 | CSRF on the contact form | Next.js compares `Origin` with `Host`. A forged `Origin: https://evil.example` was rejected and the action did not run; same origin → 200 |
-| 9 | Server-side validation | `parseContact` checks phone, email and lengths on the server (tests in `src/lib/contact.test.ts`); browser validation is not trusted |
+| 8 | CSRF on the contact form | `/api/contact` only accepts posts whose `Origin` host matches the request host. Forged `Origin: https://evil.example` → 403; missing `Origin` → 403 |
+| 9 | Server-side validation and email safety | `parseContact` checks phone, email and lengths on the server; email HTML escapes all visitor input and strips line breaks from the subject (tests in `src/lib/contact.test.ts`); browser validation is not trusted |
 | 10 | XSS in rendered content | React escapes all output; `dangerouslySetInnerHTML` is used only for the static theme script and JSON-LD built from code constants |
 | 11 | Error details not leaked | Failed actions return a generic message or an opaque digest, never a stack trace |
 | 12 | Open redirects | The only redirect has a fixed destination |
@@ -73,7 +73,7 @@ HSTS deliberately has no `includeSubDomains`: other projects run on `khellowzi.d
 | --- | --- | --- | --- |
 | 1 | CSP allows `'unsafe-inline'` scripts (Lighthouse flags this as advice; score still 100) | Nonce-based CSP forces every page to render on each request and does not work with the static prerendering this site uses (Next.js CSP guide). The site never renders user content as HTML | Move to the experimental SRI (hash-based) CSP once stable, or to nonces if the site adds user content |
 | 2 | Rate limit is in memory, per process | Correct for one Node process, which is how a site this size runs; resets on restart | Redis / Upstash if the app runs on several instances |
-| 3 | Lead details logged to the server console while `CONTACT_WEBHOOK_URL` is unset | Prevents enquiries being lost silently before delivery is set up | Set `CONTACT_WEBHOOK_URL` before launch |
+| 3 | Enquiry details logged to the server console while SMTP is not configured | Prevents enquiries being lost silently during setup | Fill the SMTP values in `.env` before launch |
 
 ## Open (outside the code)
 
@@ -82,7 +82,7 @@ HSTS deliberately has no `includeSubDomains`: other projects run on `khellowzi.d
 
 ## Before going live
 
-- [ ] Set `CONTACT_WEBHOOK_URL` and send one test enquiry
+- [ ] Fill the SMTP values in `.env` and send one test enquiry
 - [ ] Confirm the host passes the real visitor IP in `x-forwarded-for`; otherwise all visitors share one rate limit
 - [ ] Check headers on the live URL at https://securityheaders.com and https://developer.mozilla.org/en-US/observatory
 - [ ] Run `npm audit` before every deploy
