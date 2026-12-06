@@ -1,5 +1,3 @@
-import type { NextConfig } from "next";
-
 const isDev = process.env.NODE_ENV === "development";
 
 // Static site, so no nonces (they force dynamic rendering). 'unsafe-inline' scripts are needed for
@@ -31,7 +29,9 @@ const securityHeaders = [
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
 
-const nextConfig: NextConfig = {
+// Plain JS, not .ts: Hostinger's build loader fails to compile next.config.ts.
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
   experimental: {
