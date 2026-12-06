@@ -1,6 +1,7 @@
 "use server";
 
-import { type ContactErrors, type ContactFields, parseContact } from "@/lib/contact";
+import { headers } from "next/headers";
+import { allowSubmission, type ContactErrors, type ContactFields, parseContact } from "@/lib/contact";
 
 export type ContactState = {
   status: "idle" | "success" | "error";
@@ -12,6 +13,12 @@ export type ContactState = {
 export async function submitContact(_prev: ContactState, form: FormData): Promise<ContactState> {
   // Honeypot: hidden field real users never fill. Pretend success so bots move on.
   if (form.get("company")) return { status: "success" };
+
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  if (!allowSubmission(ip)) {
+    return { status: "error", message: "Too many messages. Please wait a few minutes or call us." };
+  }
 
   const { values, errors } = parseContact(form);
   if (Object.keys(errors).length) {

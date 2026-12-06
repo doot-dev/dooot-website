@@ -61,6 +61,9 @@ export function pageMeta({
   };
 }
 
+/** JSON for <script type="application/ld+json">, with "<" escaped so content can never close the script tag. */
+export const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export type Testimonial = { quote: string; name: string; role: string };
 
 // Real client quotes only, with permission. Section on home page is hidden while empty.

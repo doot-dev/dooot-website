@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Rubik } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { pageMeta, site } from "@/lib/site";
+import { pageMeta, site, toJsonLd } from "@/lib/site";
 import "./globals.css";
 
 const rubik = Rubik({ variable: "--font-rubik", subsets: ["latin"] });
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-IN" className={`dark ${rubik.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <a

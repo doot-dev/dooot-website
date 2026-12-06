@@ -2,7 +2,7 @@ import Link from "next/link";
 import { InfinityMark } from "@/components/infinity-mark";
 import { ButtonLink, Eyebrow, Icon, Section, SectionTitle } from "@/components/ui";
 import { services } from "@/lib/services";
-import { site, testimonials } from "@/lib/site";
+import { site, testimonials, toJsonLd } from "@/lib/site";
 
 const steps = [
   { title: "Discover", body: "We learn your goals, users and constraints, then agree scope, timeline and budget in writing." },
@@ -36,7 +36,7 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: toJsonLd({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),

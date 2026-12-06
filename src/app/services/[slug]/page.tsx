@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink, Icon, PageHeader, Section } from "@/components/ui";
 import { getService, services } from "@/lib/services";
-import { pageMeta, site } from "@/lib/site";
+import { pageMeta, site, toJsonLd } from "@/lib/site";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -30,7 +30,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: toJsonLd({
             "@context": "https://schema.org",
             "@type": "Service",
             name: service.title,
