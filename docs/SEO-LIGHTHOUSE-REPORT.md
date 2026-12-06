@@ -102,13 +102,19 @@ Validate after launch at https://search.google.com/test/rich-results.
 
 ## After launch: to-do
 
-1. **Fix the SSL certificate on dooot.in and www.dooot.in.** An expired certificate blocks visitors and search engines; nothing above helps until it is fixed.
-2. Add the site to Google Search Console and Bing Webmaster Tools; submit `https://dooot.in/sitemap.xml`.
-3. Redirect `www.dooot.in` to `dooot.in` (or the reverse) so only one version is indexed.
-4. Run the Rich Results Test on `/` and one service page.
-5. Add the real business email and social profile links in `src/lib/site.ts`. They flow into the footer and the structured data (`email`, `sameAs`).
-6. Create a Google Business Profile with the same name and phone number for local search.
-7. Re-run Lighthouse on the live URL with PageSpeed Insights to get real-user data once traffic builds.
+Status as of 6 December 2026.
+
+| # | Item | Status |
+| --- | --- | --- |
+| 1 | SSL certificate on dooot.in / www.dooot.in | **Open, handled by Doot.** The Let's Encrypt certificate (covers both names) expired on 5 Aug 2026. DNS is correct (both names point to Hostinger's CDN), so the renewal is stuck on the Hostinger Website Builder side. A new certificate is expected when the new site goes live |
+| 2 | Google Search Console + Bing Webmaster Tools, submit `https://dooot.in/sitemap.xml` | Open: needs the owner's Google / Microsoft account, after launch |
+| 3 | One canonical host (`www` → root) | **Done.** `next.config.ts` 301/308-redirects `www.dooot.in/*` to `https://dooot.in/*`; canonical tags already point to `dooot.in` |
+| 4 | Rich Results Test | Structured data validated locally (all blocks parse, required fields present). Run Google's test on the live URL after launch |
+| 5 | Business email + social links | **Email done:** `info@dooot.in` (active Hostinger mailbox) now in footer, contact page, legal pages and JSON-LD. Social links still open: need real profile URLs |
+| 6 | Google Business Profile | Open: owner's Google account |
+| 7 | PageSpeed Insights on live URL | Open: after launch |
+
+Heads-up: the Hostinger **Free Business Email** plan for dooot.in (`info@dooot.in`) expires on **13 Dec 2026**. Renew it so the address shown on the site keeps receiving mail.
 
 ## How to re-run
 

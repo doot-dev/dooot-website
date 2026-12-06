@@ -144,7 +144,7 @@ Node 20.9+ required. Renew / reissue the SSL certificate for `dooot.in` and `www
 
 ## 8. Content needed from Doot (open items)
 
-- [ ] Business email address (site shows phone only for now)
+- [x] Business email address: `info@dooot.in` (Hostinger mailbox; free plan expires 13 Dec 2026, renew)
 - [ ] Registered company name + address (legal pages use "Doot")
 - [ ] Grievance officer name/email for privacy policy (DPDP)
 - [ ] Real social profile URLs

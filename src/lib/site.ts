@@ -9,8 +9,7 @@ export const site = {
     "Doot designs and builds custom software, websites and Android & iOS apps for growing businesses. One team from idea to launch and beyond.",
   phone: "+91 91373 63939",
   phoneHref: "tel:+919137363939",
-  // TODO(content): business email not on current site. Shown everywhere once set.
-  email: "" as string,
+  email: "info@dooot.in" as string, // active Hostinger mailbox for dooot.in
   // TODO(content): registered legal entity name + address for legal pages.
   legalName: "Doot",
   legalUpdated: "5 December 2026",
